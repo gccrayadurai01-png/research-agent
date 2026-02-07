@@ -1,0 +1,94 @@
+.admin-panel {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+}
+
+.admin-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  border-bottom: 2px solid #ddd;
+}
+
+.tab-btn {
+  padding: 12px 24px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 500;
+  color: #666;
+  border-bottom: 3px solid transparent;
+  transition: all 0.3s;
+}
+
+.tab-btn:hover {
+  color: #007bff;
+}
+
+.tab-btn.active {
+  color: #007bff;
+  border-bottom-color: #007bff;
+}
+
+.job-titles-list {
+  margin: 20px 0;
+}
+
+.job-title-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  background: #f8f9fa;
+  border-radius: 4px;
+  margin-bottom: 8px;
+}
+
+.product-item {
+  background: #f8f9fa;
+  padding: 16px;
+  border-radius: 4px;
+  margin-bottom: 16px;
+}
+
+.product-item h4 {
+  margin-bottom: 8px;
+  color: #333;
+}
+
+.variables-list {
+  background: #f8f9fa;
+  padding: 16px;
+  border-radius: 4px;
+  font-family: monospace;
+  font-size: 14px;
+}
+
+.variables-list div {
+  margin-bottom: 8px;
+}
+
+.api-keys-list {
+  margin-top: 20px;
+}
+
+.api-key-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  background: #f8f9fa;
+  border-radius: 4px;
+  margin-bottom: 12px;
+  border-left: 4px solid #007bff;
+}
+
+.api-key-item h4 {
+  margin: 0 0 8px 0;
+  color: #333;
+}
+
+.api-key-item p {
+  margin: 4px 0;
+}

@@ -1,0 +1,98 @@
+// Prisma schema for Email Enrichment Orchestrator
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model TenantPolicy {
+  id              Int      @id @default(autoincrement())
+  tenantId        String   @unique
+  allowApollo     Boolean  @default(false)
+  allowLlm        Boolean  @default(false)
+  allowLlmAuto    Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("tenant_policies")
+}
+
+model EnrichJob {
+  id            Int      @id @default(autoincrement())
+  tenantId      String
+  userId        String
+  emailHash     String   // sha256(normalizedEmail)
+  emailEncrypted String  // AES-256-GCM encrypted email
+  status        String   @default("CREATED") // CREATED, PROCESSING, COMPLETED, FAILED, DELETED
+  expiresAt     DateTime // TTL for cleanup
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  results       EnrichResult[]
+  summaries     EnrichSummary[]
+  auditLogs     AuditLog[]
+
+  @@index([tenantId])
+  @@index([emailHash])
+  @@index([expiresAt])
+  @@map("enrich_jobs")
+}
+
+model EnrichResult {
+  id            Int      @id @default(autoincrement())
+  jobId         Int
+  provider      String   // APOLLO, OPENAI, GEMINI
+  status        String   // NOT_STARTED, PENDING, COMPLETED, FAILED, PII_BLOCKED
+  redactedJson  Json?    // Redacted provider response (no PII)
+  errorMessage  String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  job           EnrichJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@unique([jobId, provider])
+  @@index([jobId])
+  @@map("enrich_results")
+}
+
+model EnrichSummary {
+  id            Int      @id @default(autoincrement())
+  jobId         Int
+  provider      String   // OPENAI, GEMINI
+  summaryText   String
+  provenanceJson Json?   // Metadata about what was summarized
+  status        String   @default("COMPLETED")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  job           EnrichJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([jobId])
+  @@map("enrich_summaries")
+}
+
+model AuditLog {
+  id              Int      @id @default(autoincrement())
+  tenantId        String
+  userId          String
+  jobId           Int?
+  provider        String   // APOLLO, OPENAI, GEMINI
+  action          String   // LOOKUP, SUMMARY, etc.
+  endpoint        String?
+  requestId       String?  // Unique request identifier
+  consentFlag     Boolean  @default(false)
+  fieldsSentHash  String   // sha256(JSON.stringify(payload))
+  errorCode       String?
+  createdAt       DateTime @default(now())
+
+  job             EnrichJob? @relation(fields: [jobId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId])
+  @@index([jobId])
+  @@index([provider])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
